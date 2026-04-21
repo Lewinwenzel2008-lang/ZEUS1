@@ -1,0 +1,1019 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="ZEUS"/>
+<meta name="mobile-web-app-capable" content="yes"/>
+<meta name="theme-color" content="#000000"/>
+<title>ZEUS – KI-Tutor</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=SF+Pro+Display:wght@400;500;600;700&family=Inter:wght@400;500;600;700;800&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;-webkit-font-smoothing:antialiased}
+:root{
+  --bg:#000;--s1:#0a0a0a;--s2:#141414;--s3:#1c1c1e;--s4:#2c2c2e;
+  --tx:#fff;--tx2:rgba(255,255,255,.6);--tx3:rgba(255,255,255,.3);
+  --bl:#0a84ff;--bl2:#409cff;
+  --grad:linear-gradient(135deg,#0a84ff,#409cff);
+  --card:rgba(255,255,255,.04);--border:rgba(255,255,255,.08);
+}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--tx);height:100dvh;display:flex;flex-direction:column;overflow:hidden}
+
+/* ── SETUP ── */
+#setup{position:fixed;inset:0;background:var(--bg);display:flex;align-items:center;justify-content:center;z-index:999;padding:24px}
+.setup-wrap{max-width:360px;width:100%;text-align:center}
+.setup-icon-wrap{width:96px;height:96px;background:var(--grad);border-radius:28px;display:flex;align-items:center;justify-content:center;font-size:2.8rem;margin:0 auto 28px;box-shadow:0 20px 60px rgba(10,132,255,.4)}
+.setup-wrap h1{font-size:2rem;font-weight:700;letter-spacing:-.03em;margin-bottom:8px}
+.setup-wrap p{color:var(--tx2);font-size:.9rem;line-height:1.6;margin-bottom:32px}
+.setup-input{width:100%;background:var(--s3);border:1px solid var(--border);color:var(--tx);padding:15px 18px;border-radius:14px;font-size:.95rem;font-family:monospace;outline:none;margin-bottom:12px;transition:border-color .2s;letter-spacing:.03em}
+.setup-input:focus{border-color:var(--bl)}
+.setup-input::placeholder{color:var(--tx3)}
+.setup-btn{width:100%;background:var(--grad);border:none;color:#fff;padding:16px;border-radius:14px;font-size:1rem;font-weight:600;cursor:pointer;letter-spacing:-.01em;box-shadow:0 8px 30px rgba(10,132,255,.35)}
+.setup-note{margin-top:14px;font-size:.78rem;color:var(--tx3)}
+.setup-note a{color:var(--bl);text-decoration:none}
+
+/* ── HEADER ── */
+header{background:rgba(0,0,0,.8);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);padding:14px 20px 12px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.h-mark{width:36px;height:36px;background:var(--grad);border-radius:10px;display:flex;align-items:center;justify-content:center;flex-shrink:0;font-size:.95rem;box-shadow:0 4px 16px rgba(10,132,255,.4)}
+.h-text .h-title{font-size:.95rem;font-weight:700;letter-spacing:-.02em}
+.h-text .h-sub{font-size:.68rem;color:var(--tx2);margin-top:1px}
+#xp-badge{margin-left:auto;background:rgba(10,132,255,.15);color:var(--bl2);font-size:.72rem;font-weight:600;padding:5px 12px;border-radius:20px;border:1px solid rgba(10,132,255,.25);cursor:pointer;flex-shrink:0;white-space:nowrap}
+
+/* ── PAGES ── */
+.page{display:none;flex:1;flex-direction:column;overflow:hidden;min-height:0}
+.page.active{display:flex}
+
+/* ── CHAT PAGE ── */
+#chat-scroll{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:12px;min-height:0}
+#chat-scroll::-webkit-scrollbar{display:none}
+
+.msg{max-width:80%;padding:12px 16px;border-radius:18px;font-size:.875rem;line-height:1.65;word-break:break-word;white-space:pre-wrap}
+.msg.user{background:var(--bl);align-self:flex-end;border-bottom-right-radius:5px;color:#fff}
+.msg.zeus{background:var(--s3);align-self:flex-start;border-bottom-left-radius:5px;border:1px solid var(--border)}
+.msg .sn{font-size:.65rem;color:var(--bl2);font-weight:700;margin-bottom:5px;letter-spacing:.03em}
+.msg.loading{opacity:.5;font-style:italic}
+.typing::after{content:'';animation:dt 1.2s infinite}
+@keyframes dt{0%,20%{content:'.'}40%{content:'..'}60%,100%{content:'...'}}
+
+#input-row{padding:10px 16px 16px;background:rgba(0,0,0,.8);backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;gap:10px;align-items:flex-end;flex-shrink:0}
+#user-input{flex:1;background:var(--s3);border:1px solid var(--border);color:var(--tx);padding:11px 15px;border-radius:14px;font-size:.9rem;resize:none;min-height:44px;max-height:110px;outline:none;font-family:inherit;line-height:1.4;transition:border-color .2s}
+#user-input:focus{border-color:var(--bl)}
+#user-input::placeholder{color:var(--tx3)}
+#send-btn{background:var(--grad);border:none;color:#fff;width:44px;height:44px;border-radius:14px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;box-shadow:0 4px 16px rgba(10,132,255,.4)}
+#send-btn:disabled{opacity:.3;cursor:not-allowed}
+
+/* ── HOME PAGE ── */
+#p-home{overflow:hidden}
+.home-scroll{flex:1;overflow-y:auto;padding:0 16px 24px;min-height:0}
+.home-scroll::-webkit-scrollbar{display:none}
+
+.home-hero{text-align:center;padding:32px 0 28px}
+.hero-badge{display:inline-block;background:rgba(10,132,255,.12);color:var(--bl2);font-size:.72rem;font-weight:600;padding:5px 14px;border-radius:20px;border:1px solid rgba(10,132,255,.2);margin-bottom:16px;letter-spacing:.04em}
+.hero-title{font-size:2rem;font-weight:700;letter-spacing:-.04em;line-height:1.2;margin-bottom:8px}
+.hero-title span{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.hero-sub{color:var(--tx2);font-size:.88rem;line-height:1.6;max-width:280px;margin:0 auto 28px}
+.hero-cta{background:var(--grad);border:none;color:#fff;padding:14px 32px;border-radius:14px;font-size:.95rem;font-weight:600;cursor:pointer;box-shadow:0 8px 24px rgba(10,132,255,.4);font-family:inherit}
+
+.section-title{font-size:.72rem;font-weight:600;color:var(--tx2);letter-spacing:.08em;text-transform:uppercase;margin:24px 0 10px}
+
+/* Feature Cards */
+.features-grid{display:flex;flex-direction:column;gap:10px}
+.feat-card{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;align-items:center;gap:14px;cursor:pointer;transition:background .15s;-webkit-tap-highlight-color:transparent}
+.feat-card:active{background:rgba(255,255,255,.07)}
+.feat-icon{width:46px;height:46px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.3rem;flex-shrink:0}
+.feat-text{flex:1}
+.feat-text h3{font-size:.9rem;font-weight:600;letter-spacing:-.01em;margin-bottom:3px}
+.feat-text p{font-size:.75rem;color:var(--tx2);line-height:1.4}
+.feat-arrow{color:var(--tx3);font-size:.85rem;flex-shrink:0}
+
+/* Quick chips on home */
+.quick-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:4px}
+.q-chip{background:var(--s3);border:1px solid var(--border);color:var(--tx2);padding:8px 14px;border-radius:20px;font-size:.78rem;font-weight:500;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.q-chip:active{background:var(--s4);color:var(--tx)}
+
+/* Stats row */
+.stats-row{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-bottom:4px}
+.stat-card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 12px;text-align:center}
+.stat-num{font-size:1.4rem;font-weight:700;letter-spacing:-.03em;color:var(--bl2)}
+.stat-label{font-size:.67rem;color:var(--tx2);margin-top:2px}
+
+/* ── XP PAGE ── */
+#p-xp{overflow:hidden}
+.xp-scroll{flex:1;overflow-y:auto;padding:0 16px 24px;min-height:0}
+.xp-scroll::-webkit-scrollbar{display:none}
+
+.xp-hero{text-align:center;padding:28px 0 20px}
+.xp-big-icon{font-size:4rem;margin-bottom:12px}
+.xp-hero h2{font-size:1.6rem;font-weight:700;letter-spacing:-.03em;margin-bottom:4px}
+.xp-hero p{color:var(--tx2);font-size:.83rem}
+.xp-bar-container{background:var(--s3);border-radius:12px;height:8px;overflow:hidden;margin:18px 0 6px;border:1px solid var(--border)}
+.xp-bar-inner{height:100%;background:var(--grad);border-radius:12px;transition:width .8s cubic-bezier(.4,0,.2,1)}
+.xp-nums{display:flex;justify-content:space-between;font-size:.72rem;color:var(--tx2);margin-bottom:24px}
+
+.levels-wrap{display:flex;flex-direction:column;gap:8px}
+.lvl-row{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;transition:border-color .2s}
+.lvl-row.current{border-color:rgba(10,132,255,.5);background:rgba(10,132,255,.06);box-shadow:0 0 20px rgba(10,132,255,.1)}
+.lvl-row.done{opacity:.4}
+.lvl-row-icon{font-size:1.6rem;width:40px;text-align:center}
+.lvl-row-info{flex:1}
+.lvl-row-info h4{font-size:.88rem;font-weight:600;letter-spacing:-.01em}
+.lvl-row-info p{font-size:.71rem;color:var(--tx2);margin-top:1px}
+.lvl-badge{font-size:.68rem;font-weight:600;padding:3px 10px;border-radius:10px}
+.lvl-badge.done{background:var(--s4);color:var(--tx2)}
+.lvl-badge.current{background:var(--bl);color:#fff}
+.lvl-badge.locked{background:var(--s3);color:var(--tx2)}
+
+/* ── BOTTOM NAV ── */
+#bottom-nav{background:rgba(0,0,0,.85);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-top:1px solid var(--border);display:flex;flex-shrink:0;padding-bottom:env(safe-area-inset-bottom)}
+.nav-btn{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:10px 4px;cursor:pointer;color:var(--tx3);font-size:.61rem;font-weight:500;border:none;background:none;transition:color .15s;font-family:inherit;-webkit-tap-highlight-color:transparent;letter-spacing:.01em}
+.nav-btn .n-icon{font-size:1.35rem;transition:transform .15s}
+.nav-btn.active{color:var(--bl)}
+.nav-btn.active .n-icon{transform:scale(1.08)}
+
+/* ══ NOTEN PAGE ══ */
+#p-noten{overflow:hidden}
+.noten-scroll{flex:1;overflow-y:auto;padding:0 16px 24px;min-height:0}
+.noten-scroll::-webkit-scrollbar{display:none}
+
+.noten-hero{text-align:center;padding:24px 0 20px;background:var(--card);border:1px solid var(--border);border-radius:20px;margin-bottom:4px}
+.noten-hero-label{font-size:.7rem;font-weight:600;color:var(--tx2);letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.noten-schnitt-big{font-size:4rem;font-weight:700;letter-spacing:-.04em;color:#0a84ff;line-height:1;margin-bottom:14px}
+.noten-schnitt-row{display:flex;gap:10px;justify-content:center;padding:0 16px}
+.noten-mini-card{flex:1;background:var(--s3);border:1px solid var(--border);border-radius:14px;padding:12px 10px;text-align:center}
+.noten-mini-val{font-size:1.6rem;font-weight:700;letter-spacing:-.03em}
+.noten-mini-label{font-size:.69rem;color:var(--tx2);margin-top:3px}
+
+.noten-section-title{font-size:.72rem;font-weight:600;color:var(--tx2);letter-spacing:.08em;text-transform:uppercase;margin:20px 0 10px}
+
+.noten-formular{background:var(--card);border:1px solid var(--border);border-radius:18px;padding:16px;display:flex;flex-direction:column;gap:8px}
+.noten-zeile{display:flex;gap:8px}
+.noten-input{flex:1;background:var(--s3);border:1px solid var(--border);color:var(--tx);padding:11px 14px;border-radius:12px;font-size:.88rem;font-family:inherit;outline:none;transition:border-color .2s;min-width:0}
+.noten-input:focus{border-color:var(--bl)}
+.noten-input::placeholder{color:var(--tx3)}
+.noten-add-btn{background:var(--grad);border:none;color:#fff;padding:13px;border-radius:12px;font-size:.9rem;font-weight:600;cursor:pointer;font-family:inherit}
+
+.noten-karte{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.noten-karte-info{flex:1;min-width:0}
+.noten-karte-fach{font-size:.9rem;font-weight:600;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.noten-karte-details{font-size:.72rem;color:var(--tx2);margin-top:3px}
+.noten-karte-schnitt{font-size:1.3rem;font-weight:700;min-width:36px;text-align:center;letter-spacing:-.02em}
+.noten-karte-del{background:none;border:none;color:var(--tx3);cursor:pointer;font-size:.95rem;padding:4px;border-radius:8px;flex-shrink:0}
+.noten-karte-del:active{color:#f87171}
+
+.noten-leer{text-align:center;color:var(--tx2);font-size:.83rem;padding:24px 0;line-height:1.8}
+
+
+/* ══ SCHÖNE ZEUS NACHRICHTEN ══ */
+.msg.zeus {
+  background: linear-gradient(145deg, #0f172a, #131d2e);
+  border: none;
+  border-left: 3px solid #0a84ff;
+  border-radius: 18px;
+  border-bottom-left-radius: 4px;
+  box-shadow: 0 4px 24px rgba(0,0,0,.5);
+  padding: 14px 16px;
+  max-width: 92%;
+}
+.zeus-body { display: flex; flex-direction: column; gap: 6px; font-size: .875rem; line-height: 1.7; }
+.zeus-body b, .zeus-body strong { color: #e2e8f0; font-weight: 700; }
+.zeus-body .z-h { font-size: .8rem; font-weight: 700; color: #0a84ff; letter-spacing: .05em; text-transform: uppercase; margin-top: 6px; }
+.zeus-body .z-line { color: #cbd5e1; }
+.zeus-body .z-divider { border: none; border-top: 1px solid rgba(255,255,255,.07); margin: 6px 0; }
+
+/* Karteikarten Tabelle */
+.zeus-table { width: 100%; border-collapse: collapse; font-size: .78rem; margin: 6px 0; border-radius: 10px; overflow: hidden; }
+.zeus-table th { background: rgba(10,132,255,.2); color: #409cff; padding: 7px 10px; text-align: left; font-weight: 700; font-size: .72rem; letter-spacing: .04em; text-transform: uppercase; }
+.zeus-table td { padding: 7px 10px; border-top: 1px solid rgba(255,255,255,.05); color: #cbd5e1; vertical-align: top; }
+.zeus-table tr:hover td { background: rgba(255,255,255,.03); }
+
+/* Footer Badges */
+.zeus-footer { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.z-badge { display: inline-flex; align-items: center; gap: 4px; font-size: .7rem; font-weight: 600; padding: 4px 10px; border-radius: 20px; }
+.z-badge.tip  { background: rgba(48,209,88,.12); color: #30d158; border: 1px solid rgba(48,209,88,.2); }
+.z-badge.note { background: rgba(255,214,10,.12); color: #ffd60a; border: 1px solid rgba(255,214,10,.2); }
+.z-badge.xp   { background: rgba(10,132,255,.15); color: #409cff; border: 1px solid rgba(10,132,255,.25); }
+
+/* Code / Formeln */
+.zeus-body code { background: rgba(255,255,255,.08); padding: 2px 7px; border-radius: 5px; font-family: monospace; font-size: .8rem; color: #f8fafc; }
+
+
+/* Twemoji iOS Emojis */
+img.emoji {
+  height: 1.1em;
+  width: 1.1em;
+  margin: 0 .05em 0 .1em;
+  vertical-align: -0.1em;
+  display: inline;
+}
+
+
+/* ══ ATTACH BUTTONS ══ */
+.attach-btn {
+  background: var(--s3);
+  border: 1px solid var(--border);
+  color: var(--tx2);
+  width: 40px;
+  height: 40px;
+  border-radius: 12px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: all .15s;
+  -webkit-tap-highlight-color: transparent;
+}
+.attach-btn:active { background: var(--s4); color: var(--bl2); border-color: var(--bl); }
+
+/* Attach Preview */
+#attach-preview {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  background: rgba(0,0,0,.8);
+  backdrop-filter: blur(20px);
+}
+.attach-thumb {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1.5px solid var(--border);
+  flex-shrink: 0;
+}
+.attach-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.attach-thumb .rm-btn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 18px;
+  height: 18px;
+  background: rgba(0,0,0,.7);
+  border: none;
+  border-radius: 50%;
+  color: #fff;
+  font-size: .6rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+}
+
+/* Image in chat */
+.msg-img {
+  max-width: 220px;
+  border-radius: 12px;
+  margin-bottom: 6px;
+  display: block;
+  border: 1px solid var(--border);
+}
+
+</style>
+<script src="https://cdn.jsdelivr.net/npm/twemoji@14.0.2/dist/twemoji.min.js" crossorigin="anonymous"></script>
+</head>
+<body>
+
+<!-- SETUP -->
+<div id="setup">
+  <div class="setup-wrap">
+    <div class="setup-icon-wrap">⚡</div>
+    <h1>ZEUS</h1>
+    <p>Dein intelligenter KI-Tutor für das bayerische Gymnasium. Gib deinen Groq API Key ein.</p>
+    <input type="password" class="setup-input" id="groq-key" placeholder="gsk_..."/>
+    <button class="setup-btn" id="setup-go">Starten →</button>
+    <p class="setup-note">Key kostenlos holen: <a href="https://console.groq.com" target="_blank">console.groq.com</a></p>
+    <p class="setup-note" style="margin-top:8px;color:#ff9f0a;font-size:.72rem">📱 iPad: Datei über <b>Google Drive</b> oder <b>iCloud Drive</b> öffnen – nicht direkt als Datei!</p>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="h-mark">⚡</div>
+  <div class="h-text">
+    <div class="h-title">ZEUS</div>
+    <div class="h-sub">KI-Tutor · Gymnasium Bayern</div>
+  </div>
+  <div id="xp-badge">⚡ 0 XP</div>
+</header>
+
+<!-- HOME PAGE -->
+<div class="page active" id="p-home">
+  <div class="home-scroll">
+
+    <div class="home-hero">
+      <div class="hero-badge">⚡ Z.E.U.S. System</div>
+      <div class="hero-title">Dein KI-Tutor<br><span>für Top-Noten</span></div>
+      <p class="hero-sub">KI-gestützte Lernhilfe für Latein, Chemie, Mathe, Bio, Physik, Englisch & mehr.</p>
+      <button class="hero-cta" id="hero-chat-btn">💬 Chat öffnen →</button>
+    </div>
+
+    <div class="section-title">Schnellstart</div>
+    <div class="quick-row" id="quick-chips">
+      <div class="q-chip" data-prompt="Features">⚡ Features</div>
+      <div class="q-chip" data-prompt="Simuliere eine Klausur über ">📝 Klausur-Sim</div>
+      <div class="q-chip" data-prompt="Erstelle ein Lernblatt über ">📄 Lernblatt</div>
+      <div class="q-chip" data-prompt="Erstelle eine Mindmap zu ">🗺️ Mindmap</div>
+      <div class="q-chip" data-prompt="Morgen haben wir ">📖 Stundenvorbereitung</div>
+    </div>
+
+    <div class="section-title">Dein Fortschritt</div>
+    <div class="stats-row">
+      <div class="stat-card"><div class="stat-num" id="stat-xp">0</div><div class="stat-label">XP gesamt</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-msgs">0</div><div class="stat-label">Fragen</div></div>
+      <div class="stat-card"><div class="stat-num" id="stat-level">1</div><div class="stat-label">Level</div></div>
+    </div>
+
+    <div class="section-title">Features</div>
+    <div class="features-grid">
+      <div class="feat-card" data-prompt="Simuliere eine Klausur über ">
+        <div class="feat-icon" style="background:rgba(255,69,58,.12)">📝</div>
+        <div class="feat-text"><h3>Klausur-Simulator</h3><p>Originalgetreue Aufgaben mit Benotung und Fehleranalyse</p></div>
+        <div class="feat-arrow">›</div>
+      </div>
+      <div class="feat-card" data-prompt="Erstelle ein Lernblatt über ">
+        <div class="feat-icon" style="background:rgba(48,209,88,.12)">📄</div>
+        <div class="feat-text"><h3>Lernblatt Generator</h3><p>Strukturiertes A4-Lernblatt mit Kernaussagen & Merksatz</p></div>
+        <div class="feat-arrow">›</div>
+      </div>
+      <div class="feat-card" data-prompt="Erstelle eine Mindmap zu ">
+        <div class="feat-icon" style="background:rgba(255,214,10,.12)">🗺️</div>
+        <div class="feat-text"><h3>Mindmap</h3><p>Visuell strukturierte Mindmaps zu jedem Thema</p></div>
+        <div class="feat-arrow">›</div>
+      </div>
+      <div class="feat-card" data-prompt="Morgen haben wir ">
+        <div class="feat-icon" style="background:rgba(10,132,255,.12)">📖</div>
+        <div class="feat-text"><h3>Stundenvorbereitung</h3><p>Top-5 Punkte + Lehrerfragen mit Musterantworten</p></div>
+        <div class="feat-arrow">›</div>
+      </div>
+      <div class="feat-card" data-prompt="Karteikarten zu ">
+        <div class="feat-icon" style="background:rgba(191,90,242,.12)">🃏</div>
+        <div class="feat-text"><h3>Karteikarten</h3><p>3–5 Karteikarten mit Frage, Antwort & Eselsbrücke</p></div>
+        <div class="feat-arrow">›</div>
+      </div>
+      <div class="feat-card" data-prompt="Analysiere meinen Lehrer ">
+        <div class="feat-icon" style="background:rgba(255,159,10,.12)">👨‍🏫</div>
+        <div class="feat-text"><h3>Lehreranalyse</h3><p>Strategien & Tipps um bei jedem Lehrer zu punkten</p></div>
+        <div class="feat-arrow">›</div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- CHAT PAGE -->
+<div class="page" id="p-chat">
+  <div id="chat-scroll">
+    <div class="msg zeus">
+  <div class="sn">⚡ Z.E.U.S.</div>
+  <div class="zeus-body">
+    <div class="z-line">Willkommen! Ich bin <b>ZEUS</b>, dein KI-Tutor für das bayerische Gymnasium.</div>
+    <div style="height:4px"></div>
+    <div class="z-line">Stelle eine Frage oder tippe <b>Features</b> um alles zu sehen! 📚</div>
+  </div>
+</div>
+  </div>
+  <div id="attach-preview" style="display:none;padding:8px 16px 0;"></div>
+  <div id="input-row">
+    <button class="attach-btn" id="btn-camera" title="Kamera">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+    </button>
+    <button class="attach-btn" id="btn-file" title="Datei/Foto">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.44 11.05l-9.19 9.19a6 6 0 0 1-8.49-8.49l9.19-9.19a4 4 0 0 1 5.66 5.66l-9.2 9.19a2 2 0 0 1-2.83-2.83l8.49-8.48"/></svg>
+    </button>
+    <input type="file" id="file-input" accept="image/*" style="display:none"/>
+    <input type="file" id="camera-input" accept="image/*" capture="environment" style="display:none"/>
+    <textarea id="user-input" placeholder="Frage stellen oder Foto anhängen..." rows="1"></textarea>
+    <button id="send-btn">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>
+      </svg>
+    </button>
+  </div>
+</div>
+
+
+<!-- NOTEN PAGE -->
+<div class="page" id="p-noten">
+  <div class="noten-scroll">
+
+    <!-- Schnitt-Übersicht -->
+    <div class="noten-hero">
+      <div class="noten-hero-label">Notendurchschnitt</div>
+      <div class="noten-schnitt-big" id="noten-schnitt-anzeige">–</div>
+      <div class="noten-schnitt-row">
+        <div class="noten-mini-card"><div class="noten-mini-val" id="schnitt-schriftlich">–</div><div class="noten-mini-label">📝 Schriftlich</div></div>
+        <div class="noten-mini-card"><div class="noten-mini-val" id="schnitt-muendlich">–</div><div class="noten-mini-label">🗣 Mündlich</div></div>
+      </div>
+    </div>
+
+    <!-- Fach hinzufügen -->
+    <div class="noten-section-title">Fach eintragen</div>
+    <div class="noten-formular">
+      <input class="noten-input" id="n-fach" placeholder="Fach (z.B. Chemie)" autocomplete="off"/>
+      <div class="noten-zeile">
+        <input class="noten-input" id="n-schriftlich" type="text" inputmode="decimal" placeholder="Schriftlich (1–6)" pattern="[1-6](\.5)?"/>
+        <input class="noten-input" id="n-muendlich" type="text" inputmode="decimal" placeholder="Mündlich (1–6)" pattern="[1-6](\.5)?"/>
+      </div>
+      <button class="noten-add-btn" id="noten-add-btn">➕ Fach speichern</button>
+    </div>
+
+    <!-- Notenliste -->
+    <div class="noten-section-title">Alle Fächer</div>
+    <div id="noten-liste"></div>
+
+  </div>
+</div>
+
+<!-- XP PAGE -->
+<div class="page" id="p-xp">
+  <div class="xp-scroll">
+    <div class="xp-hero">
+      <div class="xp-big-icon" id="xp-icon">📚</div>
+      <h2 id="xp-lvl-name">Lehrling</h2>
+      <p id="xp-lvl-sub">Starte deine Reise zur Bestnote!</p>
+    </div>
+    <div class="xp-bar-container"><div class="xp-bar-inner" id="xp-bar" style="width:0%"></div></div>
+    <div class="xp-nums"><span id="xp-cur">0 XP</span><span id="xp-nxt">100 XP</span></div>
+    <div class="levels-wrap" id="levels-wrap"></div>
+  </div>
+</div>
+
+<!-- BOTTOM NAV -->
+<div id="bottom-nav">
+  <button class="nav-btn active" id="nav-home"><span class="n-icon">🏠</span>Home</button>
+  <button class="nav-btn" id="nav-chat"><span class="n-icon">💬</span>Tutor</button>
+  <button class="nav-btn" id="nav-noten"><span class="n-icon">📊</span>Noten</button>
+  <button class="nav-btn" id="nav-xp"><span class="n-icon">🏆</span>Level</button>
+</div>
+
+<script>
+// ══ STATE ══
+let groqKey = '';
+let userXP = 0;
+let msgCount = 0;
+let chatHistory = [];
+
+const ALL_LEVELS = [
+  {name:"Lehrling",icon:"📚",xp:0},{name:"Schüler",icon:"✏️",xp:100},
+  {name:"Wissbegieriger",icon:"🔍",xp:250},{name:"Streber",icon:"📖",xp:450},
+  {name:"Klassenprimus",icon:"🥇",xp:700},{name:"Gymnasiast",icon:"🏫",xp:1000},
+  {name:"Abiturient",icon:"🎓",xp:1400},{name:"Scholar",icon:"🔬",xp:1900},
+  {name:"Genius",icon:"🧠",xp:2500},{name:"ZEUS-Master",icon:"⚡",xp:3200}
+];
+
+const ZEUS_PROMPT = `Du bist Z.E.U.S. (Zero-Error Universal Study System), KI-Tutor für das bayerische Gymnasium 10. Klasse.
+Antworte immer auf Deutsch. Sei präzise, strukturiert und hilfreich.
+
+MODUS-ERKENNUNG (automatisch):
+"Simuliere"/"Klausur" → KLAUSUR-SIMULATOR: 3-5 realistische Aufgaben, dann Benotung (92%=1, 81%=2, 67%=3, 50%=4)
+"Lernblatt" → A4-Lernblatt: Kernaussagen, Formeln, Fachbegriffe, Merksatz
+"Mindmap" → Strukturierte Mindmap mit Hauptästen
+"Morgen haben wir" → Stundenvorbereitung: Top-5 Punkte + 3 Lehrerfragen mit Antworten
+"Karteikarten" → 3-5 Karteikarten: | Frage | Antwort | Eselsbrücke |
+"Lehreranalyse" → Strategie für den Lehrer
+"Features" → Alle Funktionen auflisten
+Sonst → Fachvorlage + Erklärung + Karteikarten + XP
+
+FACHVORLAGEN:
+LATEIN: Übersetzung + Grammatik (Konjunktiv/AcI/PC/Abl.Abs) + Vokabeln
+CHEMIE: Kernaussage + Reaktionsgleichung + Oxidationszahlen + Merksatz
+PHYSIK: Formel + Rechenweg + Probe + Antwortsatz
+MATHE: Methode + alle Schritte + Probe + Fehlerhinweis
+BIO: Erklärung + Fachbegriffe + Merksatz + Klausurfrage
+ENGLISCH: Korrektur + Fehleranalyse + bessere Formulierungen
+
+Ende jeder Antwort: 💡 Lerntipp | 📊 Notenprognose | ⚡ XP:[Zahl]
+
+EMOJI-REGELN (immer befolgen):
+- Jeder Abschnitt beginnt mit passendem Emoji
+- Latein: 🏛️📜🔤  Chemie: ⚗️🧪🔬  Mathe: 📐🔢✏️  Bio: 🌱🧬🦠  Physik: ⚡🔭🌊  Englisch: 🇬🇧📝✍️
+- Karteikarten: 🃏  Formeln: 🧮  Merksatz: 💡  Aufgaben: 📋  Lösung: ✅  Fehler: ❌  Tipp: 🎯
+- Bewertung: 🥇=1  🥈=2  🥉=3  😬=4  😰=5  💀=6
+- Nutze Emojis als visuelle Trenner zwischen Abschnitten`;
+
+// ══ UTILS ══
+function getLvl(x) {
+  let i = 0;
+  ALL_LEVELS.forEach(function(l, idx) { if(x >= l.xp) i = idx; });
+  return { lvl: ALL_LEVELS[i], next: ALL_LEVELS[i+1]||null, idx: i };
+}
+
+function updateStats() {
+  const {lvl, next, idx} = getLvl(userXP);
+  document.getElementById('xp-badge').textContent = '⚡ ' + userXP + ' XP';
+  document.getElementById('stat-xp').textContent = userXP;
+  document.getElementById('stat-msgs').textContent = msgCount;
+  document.getElementById('stat-level').textContent = idx + 1;
+}
+
+function goPage(p) {
+  ['home','chat','noten','xp'].forEach(function(id) {
+    document.getElementById('p-'+id).classList.toggle('active', id===p);
+    var navEl = document.getElementById('nav-'+id);
+    if (navEl) navEl.classList.toggle('active', id===p);
+  });
+  if (p === 'xp') renderXP();
+  if (p === 'noten') renderNotenPage();
+}
+
+// ══ SETUP ══
+document.getElementById('setup-go').addEventListener('click', function() {
+  const k = document.getElementById('groq-key').value.trim();
+  if (!k.startsWith('gsk_')) { alert('Bitte gültigen Groq API Key eingeben (beginnt mit gsk_)'); return; }
+  // Warn if opened via file:// (CORS blocked on some browsers)
+  if (window.location.protocol === 'file:') {
+    var ok = confirm('⚠️ Hinweis: Die App läuft lokal (file://)\n\nSafari auf iOS/iPadOS blockiert manchmal Anfragen von lokalen Dateien.\n\nTipp: Speichere die Datei in iCloud Drive und öffne sie von dort – oder nutze Google Drive / einen lokalen Server.\n\nTrotzdem fortfahren?');
+    if (!ok) return;
+  }
+  groqKey = k;
+  document.getElementById('setup').style.display = 'none';
+});
+document.getElementById('groq-key').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') document.getElementById('setup-go').click();
+});
+
+// ══ NAV ══
+document.getElementById('nav-home').addEventListener('click', function(){ goPage('home'); });
+document.getElementById('nav-chat').addEventListener('click', function(){ goPage('chat'); });
+document.getElementById('nav-xp').addEventListener('click', function(){ goPage('xp'); });
+document.getElementById('xp-badge').addEventListener('click', function(){ goPage('xp'); });
+document.getElementById('hero-chat-btn').addEventListener('click', function(){ goPage('chat'); });
+
+// ══ QUICK CHIPS (Home) ══
+document.querySelectorAll('.q-chip').forEach(function(chip) {
+  chip.addEventListener('click', function() {
+    var prompt = this.getAttribute('data-prompt');
+    document.getElementById('user-input').value = prompt;
+    goPage('chat');
+    document.getElementById('user-input').focus();
+  });
+});
+
+// ══ FEATURE CARDS ══
+document.querySelectorAll('.feat-card').forEach(function(card) {
+  card.addEventListener('click', function() {
+    var prompt = this.getAttribute('data-prompt');
+    document.getElementById('user-input').value = prompt;
+    goPage('chat');
+    document.getElementById('user-input').focus();
+  });
+});
+
+// ══ CHAT ══
+document.getElementById('user-input').addEventListener('input', function() {
+  this.style.height = 'auto';
+  this.style.height = Math.min(this.scrollHeight, 110) + 'px';
+});
+document.getElementById('user-input').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendMsg(); }
+});
+document.getElementById('send-btn').addEventListener('click', sendMsg);
+
+function parseZeusText(text) {
+  var lines = text.split('\n');
+  var html = '';
+  var inTable = false;
+  var tableRows = [];
+
+  function flushTable() {
+    if (!tableRows.length) return '';
+    var out = '<table class="zeus-table">';
+    tableRows.forEach(function(row, i) {
+      var cells = row.split('|').map(function(c){ return c.trim(); }).filter(function(c){ return c; });
+      if (!cells.length) return;
+      if (i === 0) {
+        out += '<tr>' + cells.map(function(c){ return '<th>' + c + '</th>'; }).join('') + '</tr>';
+      } else {
+        out += '<tr>' + cells.map(function(c){ return '<td>' + c + '</td>'; }).join('') + '</tr>';
+      }
+    });
+    out += '</table>';
+    tableRows = [];
+    return out;
+  }
+
+  // Extract footer badges
+  var tip = '', noteP = '', xp = '';
+  lines = lines.filter(function(line) {
+    var tipMatch = line.match(/💡\s*Lerntipp[:\s]*(.+)/i);
+    var noteMatch = line.match(/📊\s*Notenprognose[:\s]*(.+)/i);
+    var xpMatch = line.match(/⚡\s*XP[:\s]*(\d+)/i);
+    if (tipMatch) { tip = tipMatch[1].trim(); return false; }
+    if (noteMatch) { noteP = noteMatch[1].trim(); return false; }
+    if (xpMatch) { xp = xpMatch[1].trim(); return false; }
+    return true;
+  });
+
+  lines.forEach(function(line) {
+    var trimmed = line.trim();
+
+    // Table row
+    if (trimmed.startsWith('|') && trimmed.endsWith('|')) {
+      if (trimmed.replace(/\|/g,'').replace(/-/g,'').trim() === '') return; // separator
+      tableRows.push(trimmed);
+      inTable = true;
+      return;
+    } else if (inTable) {
+      html += flushTable();
+      inTable = false;
+    }
+
+    if (!trimmed) { html += '<div style="height:4px"></div>'; return; }
+
+    // Escape
+    var safe = trimmed
+      .replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;')
+      .replace(/\*\*(.+?)\*\*/g,'<b>$1</b>')
+      .replace(/`([^`]+)`/g,'<code>$1</code>');
+
+    // Headers: ### or ## or lines ending with :
+    if (/^#{1,3}\s/.test(trimmed)) {
+      html += '<div class="z-h">' + safe.replace(/^#+\s/,'') + '</div>';
+    } else if (/^(LATEIN|CHEMIE|PHYSIK|MATHE|BIO|ENGLISCH|KLAUSUR|LERNBLATT|MINDMAP|KARTEIKARTEN|LERNTIPP|NOTENPROGNOSE)/.test(trimmed.toUpperCase())) {
+      html += '<div class="z-h">' + safe + '</div>';
+    } else if (trimmed === '---' || trimmed === '***') {
+      html += '<hr class="z-divider"/>';
+    } else {
+      html += '<div class="z-line">' + safe + '</div>';
+    }
+  });
+
+  if (inTable) html += flushTable();
+
+  // Footer badges
+  var footer = '';
+  if (tip)   footer += '<span class="z-badge tip">💡 ' + tip.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>';
+  if (noteP) footer += '<span class="z-badge note">📊 ' + noteP.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;') + '</span>';
+  if (xp)    footer += '<span class="z-badge xp">⚡ +' + xp + ' XP</span>';
+  if (footer) html += '<div class="zeus-footer">' + footer + '</div>';
+
+  return html;
+}
+
+function addMsg(text, role) {
+  var chat = document.getElementById('chat-scroll');
+  var div = document.createElement('div');
+  div.className = 'msg ' + role;
+  if (role === 'zeus' || role === 'zeus loading') {
+    var sn = document.createElement('div');
+    sn.className = 'sn';
+    sn.textContent = '⚡ Z.E.U.S.';
+    div.appendChild(sn);
+    if (role === 'zeus loading') {
+      var sp = document.createElement('span');
+      sp.className = 'typing';
+      sp.textContent = text;
+      div.appendChild(sp);
+    } else {
+      var body = document.createElement('div');
+      body.className = 'zeus-body';
+      body.innerHTML = parseZeusText(text);
+      div.appendChild(body);
+    }
+  } else {
+    div.textContent = text;
+  }
+  chat.appendChild(div);
+  if (typeof twemoji !== 'undefined') twemoji.parse(div, {folder:'svg',ext:'.svg'});
+  chat.scrollTop = chat.scrollHeight;
+  return div;
+}
+
+async function sendMsg() {
+  var inp = document.getElementById('user-input');
+  var text = inp.value.trim();
+  var hasImages = attachedImages.length > 0;
+  if (!text && !hasImages) return;
+  if (!groqKey) { alert('Bitte zuerst den Groq API Key eingeben!'); return; }
+
+  var userContent;
+  if (hasImages) {
+    userContent = [];
+    if (text) userContent.push({ type: 'text', text: text });
+    attachedImages.forEach(function(img) {
+      userContent.push({ type: 'image_url', image_url: { url: 'data:' + img.mime + ';base64,' + img.base64 } });
+    });
+  } else {
+    userContent = text;
+  }
+
+  inp.value = '';
+  inp.style.height = 'auto';
+  document.getElementById('send-btn').disabled = true;
+
+  var userDiv = document.createElement('div');
+  userDiv.className = 'msg user';
+  attachedImages.forEach(function(img) {
+    var imgEl = document.createElement('img');
+    imgEl.src = img.url;
+    imgEl.className = 'msg-img';
+    userDiv.appendChild(imgEl);
+  });
+  if (text) { var tDiv = document.createElement('div'); tDiv.textContent = text; userDiv.appendChild(tDiv); }
+  document.getElementById('chat-scroll').appendChild(userDiv);
+  document.getElementById('chat-scroll').scrollTop = 99999;
+  if (typeof twemoji !== 'undefined') twemoji.parse(userDiv, {folder:'svg',ext:'.svg'});
+
+  chatHistory.push({ role: 'user', content: userContent });
+  msgCount++;
+  attachedImages = [];
+  renderAttachPreview();
+
+  const loading = addMsg('⚡ ZEUS denkt', 'zeus loading');
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      mode: 'cors',
+      credentials: 'omit',
+      headers: {
+        'Authorization': 'Bearer ' + groqKey,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify({
+        model: hasImages ? 'meta-llama/llama-4-scout-17b-16e-instruct' : 'llama-3.3-70b-versatile',
+        messages: [{role:'system',content:ZEUS_PROMPT}].concat(chatHistory),
+        max_tokens: 2048,
+        temperature: 0.7
+      })
+    });
+
+    loading.remove();
+
+    if (!res.ok) {
+      const err = await res.json().catch(function(){return {};});
+      addMsg('❌ API Fehler ' + res.status + ': ' + (err?.error?.message || 'Key prüfen!'), 'zeus');
+    } else {
+      const data = await res.json();
+      const reply = data?.choices?.[0]?.message?.content || 'Keine Antwort.';
+      addMsg(reply, 'zeus');
+      chatHistory.push({role:'assistant', content:reply});
+      const m = reply.match(/XP:\s*\+?(\d+)/i);
+      userXP += m ? parseInt(m[1]) : 10;
+      updateStats();
+    }
+  } catch(err) {
+    loading.remove();
+    var msg = '❌ Verbindungsfehler: ' + err.message;
+    if (window.location.protocol === 'file:') {
+      msg += '\n\n💡 Tipp: Öffne die Datei über Google Drive, iCloud Drive oder einen lokalen Server – nicht direkt als Datei.';
+    }
+    addMsg(msg, 'zeus');
+  }
+
+  document.getElementById('send-btn').disabled = false;
+  document.getElementById('chat-scroll').scrollTop = 99999;
+}
+
+// ══ XP PAGE ══
+function renderXP() {
+  const {lvl, next, idx} = getLvl(userXP);
+  document.getElementById('xp-icon').textContent = lvl.icon;
+  document.getElementById('xp-lvl-name').textContent = lvl.name;
+  document.getElementById('xp-lvl-sub').textContent = next ? 'Noch ' + (next.xp - userXP) + ' XP bis ' + next.name : '🏆 Maximales Level erreicht!';
+  document.getElementById('xp-cur').textContent = userXP + ' XP';
+  document.getElementById('xp-nxt').textContent = next ? next.xp + ' XP' : '🏆';
+  const pct = next ? Math.round(((userXP - lvl.xp) / (next.xp - lvl.xp)) * 100) : 100;
+  document.getElementById('xp-bar').style.width = pct + '%';
+
+  document.getElementById('levels-wrap').innerHTML = ALL_LEVELS.map(function(l, i) {
+    const s = i < idx ? 'done' : i === idx ? 'current' : '';
+    const b = i < idx
+      ? '<span class="lvl-badge done">✓</span>'
+      : i === idx
+      ? '<span class="lvl-badge current">Aktuell</span>'
+      : '<span class="lvl-badge locked">🔒 ' + l.xp + ' XP</span>';
+    return '<div class="lvl-row ' + s + '"><div class="lvl-row-icon">' + l.icon + '</div><div class="lvl-row-info"><h4>' + l.name + '</h4><p>Ab ' + l.xp + ' XP</p></div>' + b + '</div>';
+  }).join('');
+}
+
+
+// ══ NOTEN ══
+document.getElementById('nav-noten').addEventListener('click', function(){ goPage('noten'); });
+
+// In-memory store (works even when localStorage is blocked in iframes)
+var _notenData = [];
+
+// Try to load from storage on init
+(function() {
+  try {
+    var raw = localStorage.getItem('zeus-noten-v3');
+    if (raw) _notenData = JSON.parse(raw);
+  } catch(e) {
+    try {
+      var raw2 = sessionStorage.getItem('zeus-noten-v3');
+      if (raw2) _notenData = JSON.parse(raw2);
+    } catch(e2) {}
+  }
+})();
+
+function speichereNoten() {
+  try { localStorage.setItem('zeus-noten-v3', JSON.stringify(_notenData)); } catch(e) {}
+  try { sessionStorage.setItem('zeus-noten-v3', JSON.stringify(_notenData)); } catch(e) {}
+}
+
+function notenFarbe(n) {
+  if (n <= 1.5) return '#30d158';
+  if (n <= 2.5) return '#0a84ff';
+  if (n <= 3.5) return '#ffd60a';
+  if (n <= 4.0) return '#ff9f0a';
+  return '#ff453a';
+}
+
+function updateNotenSchnitt() {
+  var noten = _notenData;
+  var mitS = noten.filter(function(n){ return n.s !== ''; });
+  var mitM = noten.filter(function(n){ return n.m !== ''; });
+  var schnittS = mitS.length ? mitS.reduce(function(a,n){ return a + n.s; }, 0) / mitS.length : null;
+  var schnittM = mitM.length ? mitM.reduce(function(a,n){ return a + n.m; }, 0) / mitM.length : null;
+
+  var gesamt = null;
+  if (schnittS !== null && schnittM !== null) gesamt = schnittS * 0.6 + schnittM * 0.4;
+  else if (schnittS !== null) gesamt = schnittS;
+  else if (schnittM !== null) gesamt = schnittM;
+
+  var elG = document.getElementById('noten-schnitt-anzeige');
+  var elS = document.getElementById('schnitt-schriftlich');
+  var elM = document.getElementById('schnitt-muendlich');
+
+  elG.textContent = gesamt !== null ? gesamt.toFixed(2) : '–';
+  elG.style.color = gesamt !== null ? notenFarbe(gesamt) : '#0a84ff';
+  elS.textContent = schnittS !== null ? schnittS.toFixed(2) : '–';
+  elM.textContent = schnittM !== null ? schnittM.toFixed(2) : '–';
+}
+
+function rendreNotenListe() {
+  var container = document.getElementById('noten-liste');
+  container.innerHTML = '';
+
+  if (_notenData.length === 0) {
+    container.innerHTML = '<div class="noten-leer">📭 Noch keine Noten eingetragen.<br>Füge oben dein erstes Fach hinzu!</div>';
+    updateNotenSchnitt();
+    return;
+  }
+
+  _notenData.forEach(function(n, i) {
+    var karte = document.createElement('div');
+    karte.className = 'noten-karte';
+
+    var info = document.createElement('div');
+    info.className = 'noten-karte-info';
+
+    var fachDiv = document.createElement('div');
+    fachDiv.className = 'noten-karte-fach';
+    fachDiv.textContent = n.fach;
+
+    var detDiv = document.createElement('div');
+    detDiv.className = 'noten-karte-details';
+    var parts = [];
+    if (n.s !== '') parts.push('📝 ' + n.s);
+    if (n.m !== '') parts.push('🗣 ' + n.m);
+    detDiv.textContent = parts.join('  ·  ') || 'Keine Note';
+
+    info.appendChild(fachDiv);
+    info.appendChild(detDiv);
+
+    var fachSchnitt = null;
+    if (n.s !== '' && n.m !== '') fachSchnitt = n.s * 0.6 + n.m * 0.4;
+    else if (n.s !== '') fachSchnitt = n.s;
+    else if (n.m !== '') fachSchnitt = n.m;
+
+    var schnittDiv = document.createElement('div');
+    schnittDiv.className = 'noten-karte-schnitt';
+    schnittDiv.textContent = fachSchnitt !== null ? fachSchnitt.toFixed(1) : '–';
+    if (fachSchnitt !== null) schnittDiv.style.color = notenFarbe(fachSchnitt);
+
+    var delBtn = document.createElement('button');
+    delBtn.className = 'noten-karte-del';
+    delBtn.textContent = '🗑️';
+    (function(idx) {
+      delBtn.addEventListener('click', function() {
+        _notenData.splice(idx, 1);
+        speichereNoten();
+        rendreNotenListe();
+      });
+    })(i);
+
+    karte.appendChild(info);
+    karte.appendChild(schnittDiv);
+    karte.appendChild(delBtn);
+    container.appendChild(karte);
+  });
+
+  updateNotenSchnitt();
+}
+
+document.getElementById('noten-add-btn').addEventListener('click', function() {
+  var fachEl = document.getElementById('n-fach');
+  var sEl    = document.getElementById('n-schriftlich');
+  var mEl    = document.getElementById('n-muendlich');
+
+  var fach = fachEl.value.trim();
+  var sRaw = sEl.value.trim().replace(',', '.');
+  var mRaw = mEl.value.trim().replace(',', '.');
+
+  if (!fach) { alert('Bitte Fach eingeben!'); fachEl.focus(); return; }
+  if (!sRaw && !mRaw) { alert('Bitte mindestens eine Note eingeben!'); sEl.focus(); return; }
+
+  var s = sRaw ? parseFloat(sRaw) : '';
+  var m = mRaw ? parseFloat(mRaw) : '';
+
+  if (s !== '' && (isNaN(s) || s < 1 || s > 6)) { alert('Schriftliche Note: 1 bis 6!'); sEl.focus(); return; }
+  if (m !== '' && (isNaN(m) || m < 1 || m > 6)) { alert('Mündliche Note: 1 bis 6!'); mEl.focus(); return; }
+
+  _notenData.push({ fach: fach, s: s, m: m });
+  speichereNoten();
+
+  fachEl.value = '';
+  sEl.value = '';
+  mEl.value = '';
+
+  rendreNotenListe();
+  fachEl.focus();
+});
+
+document.getElementById('n-fach').addEventListener('keydown', function(e) {
+  if (e.key === 'Enter') document.getElementById('n-schriftlich').focus();
+});
+
+function renderNotenPage() { rendreNotenListe(); }
+
+
+// ══ KAMERA & DATEI ANHANG ══
+var attachedImages = []; // [{base64, mime, url}]
+
+document.getElementById('btn-camera').addEventListener('click', function() {
+  document.getElementById('camera-input').click();
+});
+document.getElementById('btn-file').addEventListener('click', function() {
+  document.getElementById('file-input').click();
+});
+
+function handleFileSelect(file) {
+  if (!file || !file.type.startsWith('image/')) { alert('Nur Bilder werden unterstützt!'); return; }
+  if (file.size > 10 * 1024 * 1024) { alert('Bild zu groß (max 10 MB)'); return; }
+  var reader = new FileReader();
+  reader.onload = function(e) {
+    var base64 = e.target.result; // data:image/jpeg;base64,...
+    var mime = file.type;
+    var b64data = base64.split(',')[1];
+    attachedImages.push({ base64: b64data, mime: mime, url: base64 });
+    renderAttachPreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+document.getElementById('file-input').addEventListener('change', function() {
+  if (this.files[0]) handleFileSelect(this.files[0]);
+  this.value = '';
+});
+document.getElementById('camera-input').addEventListener('change', function() {
+  if (this.files[0]) handleFileSelect(this.files[0]);
+  this.value = '';
+});
+
+function renderAttachPreview() {
+  var preview = document.getElementById('attach-preview');
+  if (!attachedImages.length) { preview.style.display = 'none'; preview.innerHTML = ''; return; }
+  preview.style.display = 'flex';
+  preview.innerHTML = '';
+  attachedImages.forEach(function(img, i) {
+    var wrap = document.createElement('div');
+    wrap.className = 'attach-thumb';
+    var image = document.createElement('img');
+    image.src = img.url;
+    var rmBtn = document.createElement('button');
+    rmBtn.className = 'rm-btn';
+    rmBtn.textContent = '✕';
+    (function(idx) {
+      rmBtn.addEventListener('click', function() {
+        attachedImages.splice(idx, 1);
+        renderAttachPreview();
+      });
+    })(i);
+    wrap.appendChild(image);
+    wrap.appendChild(rmBtn);
+    preview.appendChild(wrap);
+  });
+}
+
+// ══ INIT ══
+updateStats();
+renderXP();
+rendreNotenListe();
+// Parse iOS emojis everywhere on load
+document.addEventListener('DOMContentLoaded', function() {
+  if (typeof twemoji !== 'undefined') twemoji.parse(document.body, {folder:'svg',ext:'.svg'});
+});
+if (typeof twemoji !== 'undefined') twemoji.parse(document.body, {folder:'svg',ext:'.svg'});
+</script>
+</body>
+</html>
